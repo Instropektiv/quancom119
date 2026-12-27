@@ -6,17 +6,16 @@ Mở trang quản lý trên điện thoại: gõ địa chỉ trang web, thêm `
 
 1. Chạm vào một ngày trong **Chép từ ngày trước**. Tất cả món của ngày đó hiện ra.
 2. Bỏ món không nấu: bấm **Xoá** bên phải món đó.
-3. Thêm món mới: gõ tên ở ô **Thêm món**, bấm **Thêm**. Giá đã điền sẵn.
+3. Thêm món mới: gõ tên ở ô **Thêm món**, bấm **Thêm**.
 4. Bấm **Đăng thực đơn**. Vài giây sau, trang báo "Khách đã thấy thực đơn mới."
 
-Không cần chụp ảnh món.
+Không cần nhập giá hay chụp ảnh món. Trang khách tự ghi 35.000đ tại quán và 38.000đ mang đi.
 
 ## Mẹo
 
 - **Món đã từng bán** hiện ngay dưới ô thêm món. Chạm là thêm. Gõ không dấu cũng tìm ra.
 - **Dán cả danh sách:** chép tin nhắn có mỗi món một dòng, dán vào ô tên món.
-- **Giá:** gõ `40` là 40.000. Xoá trống nếu không muốn hiện giá.
-- **Sửa tên hoặc giá:** chạm vào tên món.
+- **Sửa tên:** chạm vào tên món.
 - **Đổi thứ tự:** giữ ba gạch bên trái món rồi kéo, hoặc chạm tên món và dùng **Lên**, **Xuống**.
 - **Lỡ tay xoá hoặc chép nhầm:** bấm **Hoàn tác**.
 - **Chưa đăng mà lỡ tắt máy:** bản đang làm vẫn còn trên máy đó đến hết ngày.

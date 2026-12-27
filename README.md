@@ -65,7 +65,7 @@ The session is kept in that phone's browser until someone signs out. Browser sto
 ]
 ```
 
-A dish without a price uses the default prices in `site.json`; `null` shows no price.
+The management page saves names only, and every dish shows the two prices in `site.json`. A price written on a dish in the database overrides them; `null` shows no price.
 
 ## Update address, hours or prices
 

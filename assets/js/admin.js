@@ -1,4 +1,4 @@
-import { amount, dateLabel, el, loadJson, money, priceOf, timeLabel, vietnamNow } from './shared.js';
+import { dateLabel, el, loadJson, timeLabel, vietnamNow } from './shared.js';
 import { adminClient, latestMenu } from './supabase.js';
 
 const KEEP_DAYS = 30;
@@ -32,23 +32,15 @@ function explain(error) {
   if (error.status === 401) return 'Phiên đăng nhập đã hết. Đăng nhập lại để tiếp tục, bản đang làm vẫn còn.';
   if (error.code === 'PGRST205') return 'Cơ sở dữ liệu chưa được cài đặt.';
   if (error.code === '42501') return NOT_ADMIN;
-  if (error.code === '23514') return 'Có món ghi chưa đúng. Kiểm tra lại tên và giá.';
+  if (error.code === '23514') return 'Có món ghi chưa đúng. Kiểm tra lại tên món.';
   return `Chưa làm được (${error.message}). Thử lại sau ít phút.`;
 }
 
 const withIds = (items = []) => items.filter((item) => item.name).map((item) => ({ ...item, id: nextId++ }));
 const sameName = (a, b) => a.trim().toLocaleLowerCase('vi') === b.trim().toLocaleLowerCase('vi');
 
-function cleanItem(item) {
-  const result = { name: item.name };
-  for (const key of ['dineIn', 'takeaway']) {
-    if (item[key] !== undefined && item[key] !== site.prices[key]) result[key] = item[key];
-  }
-  return result;
-}
-
 function content(source) {
-  const result = { date: source.date, items: (source.items ?? []).map(cleanItem) };
+  const result = { date: source.date, items: (source.items ?? []).map(({ name }) => ({ name })) };
   if (source.closed) result.closed = true;
   if (source.closed && source.note) result.note = source.note;
   return result;
@@ -58,14 +50,6 @@ const publishedToday = () => remote.today ?? { date: day.date, items: [] };
 const isDirty = () => JSON.stringify(content(day)) !== JSON.stringify(content(publishedToday()));
 
 const pastDays = () => remote.previous.filter((past) => past.items.length);
-
-function parsePrice(text) {
-  const digits = text.replace(/\D/g, '');
-  if (!digits) return null;
-  const value = Number(digits);
-  return value < 1000 ? value * 1000 : value;
-}
-const priceText = (value) => (value === null ? '' : amount(value));
 
 function say(text) { $('[data-status]').textContent = text; }
 
@@ -77,12 +61,12 @@ function change(message, edit, { undo = false, quiet = false } = {}) {
   if (message) say(message);
 }
 
-function addNames(names, prices) {
+function addNames(names) {
   const fresh = [];
   const repeated = [];
   for (const name of names) {
     const taken = [...day.items, ...fresh].some((item) => sameName(item.name, name));
-    if (taken) repeated.push(name); else fresh.push({ name, ...prices, id: nextId++ });
+    if (taken) repeated.push(name); else fresh.push({ name, id: nextId++ });
   }
   const parts = [];
   if (fresh.length) parts.push(fresh.length === 1 ? `Đã thêm ${fresh[0].name}.` : `Đã thêm ${fresh.length} món.`);
@@ -93,12 +77,8 @@ function addNames(names, prices) {
 
 function resetAddForm() {
   $('#name').value = '';
-  $('#dineIn').value = priceText(site.prices.dineIn);
-  $('#takeaway').value = priceText(site.prices.takeaway);
   renderSuggestions();
 }
-
-const formPrices = () => ({ dineIn: parsePrice($('#dineIn').value), takeaway: parsePrice($('#takeaway').value) });
 
 function move(item, step) {
   const from = day.items.indexOf(item);
@@ -150,16 +130,7 @@ function field(label, value, onchange, props = {}) {
 
 function renderItem(item, index) {
   const open = item.id === openId;
-  const prices = ['dineIn', 'takeaway'].map((key) => priceOf(item, key, site));
-  const title = el('b');
-  const priceLine = el('span');
-  const showSummary = () => {
-    const now = ['dineIn', 'takeaway'].map((key) => priceOf(item, key, site));
-    title.textContent = item.name;
-    priceLine.textContent = now.every((price) => price === null) ? 'Không ghi giá'
-      : now.map((price) => (price === null ? '–' : money(price))).join(' / ');
-  };
-  showSummary();
+  const title = el('b', { textContent: item.name });
   const row = el('li', { className: 'item' });
 
   const grip = button('', null, { className: 'item__grip' }, `grip-${item.id}`);
@@ -172,18 +143,13 @@ function renderItem(item, index) {
 
   const summary = button('', () => { openId = open ? null : item.id; render(); }, { className: 'item__open' }, `open-${item.id}`);
   summary.setAttribute('aria-expanded', open);
-  summary.append(title, priceLine);
+  summary.append(title);
 
   const remove = button('Xoá', () => change(`Đã xoá ${item.name}.`, () => { day.items = day.items.filter((other) => other !== item); }, { undo: true }), { className: 'item__remove text' }, `remove-${item.id}`);
   remove.setAttribute('aria-label', `Xoá ${item.name}`);
 
   row.append(el('div', { className: 'item__row' }, grip, summary, remove));
   if (open) {
-    const setPrice = (key) => (input) => {
-      change('', () => { item[key] = parsePrice(input.value); }, { quiet: true });
-      input.value = priceText(item[key]);
-      showSummary();
-    };
     row.append(el('div', { className: 'item__edit' },
       field('Tên món', item.name, (input) => {
         const name = input.value.trim();
@@ -191,10 +157,8 @@ function renderItem(item, index) {
         if (name && !taken) change('', () => { item.name = name; }, { quiet: true });
         else say(taken ? `${name} đã có trong thực đơn.` : 'Món cần có tên.');
         input.value = item.name;
-        showSummary();
+        title.textContent = item.name;
       }, { maxLength: 120 }),
-      field('Tại quán', priceText(prices[0]), setPrice('dineIn'), { inputMode: 'numeric' }),
-      field('Mang đi', priceText(prices[1]), setPrice('takeaway'), { inputMode: 'numeric' }),
       el('div', { className: 'item__tools' },
         button('Lên', () => move(item, -1), { className: 'text', disabled: index === 0 }, `up-${item.id}`),
         button('Xuống', () => move(item, 1), { className: 'text', disabled: index === day.items.length - 1 }, `down-${item.id}`),
@@ -237,7 +201,7 @@ function renderDays() {
   $('[data-days]').replaceChildren(...days.slice(0, collapsed && !section.dataset.expanded ? 0 : 7).map((past) => {
     const names = past.items.map((item) => item.name).join(', ');
     const copy = button('', () => change(`Đã chép ${past.items.length} món từ ${dateLabel(past.date)}.`, () => {
-      day.items = withIds(past.items.map(cleanItem));
+      day.items = withIds(past.items.map(({ name }) => ({ name })));
       openId = null;
       delete section.dataset.expanded;
     }, { undo: day.items.length > 0 }));
@@ -264,8 +228,7 @@ function renderSuggestions() {
   const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
   const matches = [...known].filter(([key]) => !day.items.some((item) => sameName(item.name, key)) && plain(key).includes(plain(typed)));
   $('[data-suggest]').replaceChildren(...matches.slice(0, typed ? 5 : 8).map(([, item]) => el('li', {}, button(item.name, () => {
-    const { name, ...prices } = cleanItem(item);
-    addNames([name], prices);
+    addNames([item.name]);
     resetAddForm();
   }))));
 }
@@ -406,7 +369,7 @@ function bind() {
   $('[data-add]').addEventListener('submit', (event) => {
     event.preventDefault();
     const name = $('#name').value.trim();
-    if (name) { addNames([name], formPrices()); resetAddForm(); }
+    if (name) { addNames([name]); resetAddForm(); }
     $('#name').focus();
   });
   $('#name').addEventListener('input', renderSuggestions);
@@ -414,14 +377,9 @@ function bind() {
     const lines = event.clipboardData.getData('text').split(/\r?\n/).map((line) => line.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).map((line) => line.slice(0, 120)).filter(Boolean);
     if (lines.length < 2) return;
     event.preventDefault();
-    addNames(lines, formPrices());
+    addNames(lines);
     resetAddForm();
   });
-  for (const input of [$('#dineIn'), $('#takeaway')]) {
-    input.addEventListener('focus', () => input.select());
-    input.addEventListener('blur', () => { input.value = priceText(parsePrice(input.value)); });
-  }
-
   $('[data-closed]').addEventListener('change', (event) => change('', () => { day.closed = event.target.checked; }));
   $('#note').addEventListener('input', (event) => change('', () => { day.note = event.target.value.trim(); }));
   $('[data-undo]').addEventListener('click', () => {

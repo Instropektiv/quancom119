@@ -50,14 +50,11 @@
 
     <form class="add" data-add>
       <label for="name">Thêm món</label>
-      <input id="name" maxlength="120" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Tên món">
-      <div class="add__prices">
-        <div><label for="dineIn">Tại quán</label><input id="dineIn" inputmode="numeric" autocomplete="off"></div>
-        <div><label for="takeaway">Mang đi</label><input id="takeaway" inputmode="numeric" autocomplete="off"></div>
+      <div class="add__row">
+        <input id="name" maxlength="120" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Tên món">
         <button class="secondary">Thêm</button>
       </div>
       <ul class="suggest" data-suggest aria-label="Món đã từng bán"></ul>
-      <p class="hint">Giá đã điền sẵn. Gõ 40 cũng được hiểu là 40.000. Để trống nếu không muốn hiện giá.</p>
     </form>
 
     <section class="closed">
