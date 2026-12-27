@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cơm 119 – Quán cơm nhà ở Nguyễn Thị Thập, Tân Mỹ</title>
+<meta name="description" content="Cơm 119, quán cơm nhà tại 119-1 Nguyễn Thị Thập, Tân Mỹ, TP. Hồ Chí Minh. Mở cửa 10:00–19:00. Ăn tại quán 35.000đ, mang đi 38.000đ.">
+<!-- Bản dựng thử: xoá dòng "robots" bên dưới khi chính thức ra mắt. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4efe3">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Cơm 119">
+<meta property="og:description" content="Quán cơm nhà tại 119-1 Nguyễn Thị Thập, Tân Mỹ, TP. Hồ Chí Minh.">
+<link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/noto-serif-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="modulepreload" href="assets/js/shared.js">
+<script type="module" src="assets/js/main.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#hom-nay">Đến thực đơn hôm nay</a>
+
+<header class="bar">
+  <div class="bar__lead">
+    <a class="bar__brand" href="#top" data-site="name">Cơm 119</a>
+    <p class="bar__status" data-status>Mở cửa <span data-site="hours">10:00–19:00</span></p>
+  </div>
+  <nav class="bar__nav" aria-label="Điều hướng chính">
+    <a href="#hom-nay">Hôm nay</a>
+    <a href="#ve-quan">Về quán</a>
+    <a href="#hinh-anh">Hình ảnh</a>
+    <a href="#ghe-quan">Ghé quán</a>
+  </nav>
+  <button class="bar__toggle" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>Menu</button>
+</header>
+
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu__top">
+    <span class="menu__brand" data-site="name">Cơm 119</span>
+    <button type="button" data-menu-close>Đóng</button>
+  </div>
+  <nav aria-label="Điều hướng">
+    <a href="#hom-nay">Hôm nay</a>
+    <a href="#ve-quan">Về quán</a>
+    <a href="#hinh-anh">Hình ảnh</a>
+    <a href="#ghe-quan">Ghé quán</a>
+  </nav>
+  <p><span data-site="street">119-1 Nguyễn Thị Thập</span><br><span data-site="area">Tân Mỹ, TP. Hồ Chí Minh</span><br><span data-site="hours">10:00–19:00</span></p>
+</dialog>
+
+<main>
+  <section class="hero" aria-labelledby="ten-quan">
+    <h1 id="ten-quan"><span class="word word--a">Cơm</span> <span class="word word--b">119</span></h1>
+    <!-- Ảnh bìa: dọc, tỉ lệ khoảng 2:3, hai mép trái và phải nên tối để chữ ngà đọc rõ. -->
+    <figure class="hero__photo">
+      <img src="assets/images/hero-960.webp"
+           srcset="assets/images/hero-480.webp 480w, assets/images/hero-960.webp 960w, assets/images/hero-1600.webp 1600w"
+           sizes="(min-width: 860px) 32vw, 76vw" width="960" height="1442" fetchpriority="high"
+           alt="Nồi đất thịt kho rắc hành lá và ớt đỏ, bên cạnh một chén cơm trắng">
+      <span class="word word--a" aria-hidden="true">Cơm</span>
+      <span class="word word--b" aria-hidden="true">119</span>
+    </figure>
+    <p class="hero__intro">Quán cơm nhà trên đường Nguyễn Thị Thập, Tân Mỹ.</p>
+    <div class="hero__offer">
+      <dl class="prices">
+        <div><dt>Tại quán</dt><dd data-site="dineIn">35.000đ</dd></div>
+        <div><dt>Mang đi</dt><dd data-site="takeaway">38.000đ</dd></div>
+      </dl>
+      <a class="link" href="#hom-nay">Xem món hôm nay</a>
+    </div>
+  </section>
+
+  <section class="today" id="hom-nay" aria-labelledby="hom-nay-h">
+    <header class="today__head">
+      <h2 id="hom-nay-h" data-today-title>Hôm nay ăn gì?</h2>
+      <p class="today__date" data-today-date></p>
+      <p class="today__updated" data-today-updated></p>
+    </header>
+    <div class="today__menu" data-today>
+      <noscript><p class="note">Cần bật JavaScript để xem các món hôm nay. Giá mỗi phần: 35.000đ tại quán, 38.000đ mang đi.</p></noscript>
+    </div>
+  </section>
+
+  <section class="intro" id="ve-quan" aria-labelledby="ve-quan-h">
+    <figure class="spread">
+      <img src="assets/images/mam-com-1600.webp"
+           srcset="assets/images/mam-com-960.webp 960w, assets/images/mam-com-1600.webp 1600w, assets/images/mam-com-2400.webp 2400w"
+           sizes="(max-width: 859px) 180vw, 100vw" width="1600" height="1066" loading="lazy" decoding="async"
+           alt="Mâm cơm nhìn từ trên xuống: nhiều dĩa món ăn, rau sống và chén men xanh bày trên chiếu cói hoa văn đỏ">
+    </figure>
+    <div class="about">
+      <figure class="about__photo">
+        <img src="assets/images/canh-kho-qua-960.webp"
+             srcset="assets/images/canh-kho-qua-480.webp 480w, assets/images/canh-kho-qua-960.webp 960w, assets/images/canh-kho-qua-1600.webp 1600w"
+             sizes="(min-width: 860px) 58vw, 100vw" width="960" height="640" loading="lazy" decoding="async"
+             alt="Tô canh khổ qua dồn thịt men hoa, cạnh dĩa chả và chén nước mắm trên bàn cơm">
+      </figure>
+      <div class="about__text">
+        <h2 id="ve-quan-h">Bữa cơm quen, như ở nhà</h2>
+        <p>Cơm 119 là quán cơm nhà ở <span data-site="street">119-1 Nguyễn Thị Thập</span>. Món kho, món chiên, tô canh, dĩa rau: những thứ vẫn có trên mâm cơm Việt mỗi ngày.</p>
+        <p>Thực đơn mỗi ngày mỗi khác. Bạn có thể ngồi lại ăn tại quán, hoặc ghé lấy một phần mang đi.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery" id="hinh-anh" aria-labelledby="hinh-anh-h">
+    <h2 id="hinh-anh-h">Quanh mâm cơm</h2>
+    <ul class="gallery__grid" data-gallery></ul>
+  </section>
+
+  <section class="visit" id="ghe-quan" aria-labelledby="ghe-quan-h">
+    <h2 id="ghe-quan-h">Ghé quán</h2>
+    <address><span data-site="street">119-1 Nguyễn Thị Thập</span><br><span data-site="area">Tân Mỹ, TP. Hồ Chí Minh</span></address>
+    <dl class="visit__facts">
+      <div><dt>Giờ mở cửa</dt><dd data-site="hours">10:00–19:00</dd></div>
+      <div><dt>Tại quán</dt><dd data-site="dineIn">35.000đ</dd></div>
+      <div><dt>Mang đi</dt><dd data-site="takeaway">38.000đ</dd></div>
+    </dl>
+    <a class="link" data-site-href="mapUrl" href="https://www.google.com/maps/search/?api=1&amp;query=119-1+Nguy%E1%BB%85n+Th%E1%BB%8B+Th%E1%BA%ADp%2C+T%C3%A2n+M%E1%BB%B9%2C+H%E1%BB%93+Ch%C3%AD+Minh" target="_blank" rel="noopener">Xem đường đi trên Google Maps</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <p data-demo>Bản dựng thử: thực đơn và hình ảnh chỉ mang tính minh hoạ.</p>
+  <a href="#top">Về đầu trang</a>
+</footer>
+
+<dialog class="viewer" id="viewer" aria-label="Xem ảnh">
+  <figure>
+    <img alt="">
+    <figcaption><span data-viewer-title></span><span data-viewer-note></span></figcaption>
+  </figure>
+  <div class="viewer__controls">
+    <button type="button" data-viewer-prev>Trước</button>
+    <button type="button" data-viewer-next>Sau</button>
+    <button type="button" data-viewer-close>Đóng</button>
+  </div>
+</dialog>
+</body>
+</html>

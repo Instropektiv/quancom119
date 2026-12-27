@@ -1,0 +1,22 @@
+{
+  "name": "Cơm 119",
+  "demo": true,
+  "demoNotice": "Bản dựng thử: thực đơn và hình ảnh chỉ mang tính minh hoạ.",
+  "address": {
+    "street": "119-1 Nguyễn Thị Thập",
+    "area": "Tân Mỹ, TP. Hồ Chí Minh"
+  },
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=119-1+Nguy%E1%BB%85n+Th%E1%BB%8B+Th%E1%BA%ADp%2C+T%C3%A2n+M%E1%BB%B9%2C+H%E1%BB%93+Ch%C3%AD+Minh",
+  "hours": { "open": "10:00", "close": "19:00" },
+  "prices": { "dineIn": 35000, "takeaway": 38000 },
+  "adminPublishing": false,
+  "github": { "owner": "Instropektiv", "repo": "quancom119", "branch": "main" },
+  "gallery": [
+    { "image": "cho", "alt": "Sạp chợ với chanh, tỏi, hành tím và ớt trong rổ nhựa đỏ", "caption": "Chanh, tỏi, hành, ớt" },
+    { "image": "chen-com", "alt": "Hai bàn tay đặt cạnh chén cơm trắng rắc hành phi trên bàn gỗ", "caption": "Chén cơm trắng" },
+    { "image": "ban-an", "alt": "Tô mì, rổ rau sống và ống đũa trên bàn nhựa đỏ", "caption": "Bàn nhựa đỏ, ống đũa" },
+    { "image": "ban-go", "alt": "Nước chấm, tỏi băm, ớt cắt và rau thơm trên bàn gỗ, nhìn từ trên xuống", "caption": "Nước chấm, tỏi, ớt, rau thơm" },
+    { "image": "goc-quan", "alt": "Căn phòng yên tĩnh với bàn gỗ và ghế nhựa cạnh cửa chớp", "caption": "Góc bàn cạnh cửa chớp" },
+    { "image": "chen-su", "alt": "Hàng chén sứ men trắng vẽ hoa xanh", "caption": "Chén sứ hoa xanh" }
+  ]
+}

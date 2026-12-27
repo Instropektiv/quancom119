@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chuẩn bị ảnh – Cơm 119</title>
+<style>
+  body { max-width: 38rem; margin: 48px auto; padding: 0 20px; background: #f4efe3; color: #2a1b12; font: 1rem/1.65 system-ui, sans-serif; }
+  h1 { font: 400 2rem/1.25 Georgia, serif; }
+  label { display: block; margin-top: 24px; font-weight: 600; }
+  input { display: block; width: 100%; margin-top: 6px; padding: 12px; font: inherit; border: 1px solid #6a5545; background: #fff; box-sizing: border-box; }
+  button { margin-top: 24px; padding: 14px 22px; font: inherit; font-weight: 600; background: #2a1b12; color: #f4efe3; border: 0; cursor: pointer; }
+  img { display: block; max-width: 100%; margin-top: 24px; }
+</style>
+<h1>Chuẩn bị ảnh cho trang web</h1>
+<p>Chọn một tấm ảnh, đặt tên không dấu. Trang sẽ tạo ba tệp WebP nhẹ và tải về máy. Ảnh được xử lý ngay trên máy này, không gửi đi đâu. Hãy dùng Chrome hoặc Edge.</p>
+<form>
+  <label for="file">Ảnh gốc</label>
+  <input id="file" type="file" accept="image/*" required>
+  <label for="name">Tên ảnh (chữ thường, không dấu, nối bằng gạch ngang)</label>
+  <input id="name" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ca-kho-to" required>
+  <button>Tạo ba cỡ ảnh</button>
+</form>
+<p role="status"></p>
+<script type="module">
+const status = document.querySelector('[role=status]');
+document.querySelector('form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const name = document.querySelector('#name').value;
+  try {
+    const bitmap = await createImageBitmap(document.querySelector('#file').files[0]);
+    const report = [];
+    for (const target of [480, 960, 1600]) {
+      const width = Math.min(target, bitmap.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = Math.round(bitmap.height * width / bitmap.width);
+      const context = canvas.getContext('2d');
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.76));
+      if (blob?.type !== 'image/webp') throw new Error('Trình duyệt này không tạo được WebP. Hãy mở trang bằng Chrome hoặc Edge.');
+      const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${name}-${target}.webp` });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      report.push(`${link.download} (${Math.round(blob.size / 1024)} KB)`);
+      await new Promise((resolve) => setTimeout(resolve, 300)); // tránh trình duyệt chặn tải nhiều tệp
+    }
+    status.textContent = `Đã tạo: ${report.join(', ')}. Chép cả ba vào thư mục assets/images.`;
+  } catch (error) {
+    status.textContent = `Chưa tạo được ảnh. ${error.message}`;
+  }
+});
+</script>
+</html>

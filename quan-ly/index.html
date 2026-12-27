@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi" class="admin-root">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thực đơn 119</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Đang tắt đăng thật. Khi bật lại (xem README), đổi connect-src thành: 'self' https://api.github.com -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f4efe3">
+<link rel="icon" href="../assets/images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script type="module" src="../assets/js/admin.js"></script>
+</head>
+<body class="admin">
+<main>
+  <header class="head">
+    <h1>Thực đơn hôm nay</h1>
+    <p><span data-date></span> <a href="../" target="_blank" rel="noopener">Xem trang</a></p>
+  </header>
+
+  <p class="loading" data-loading>Đang tải thực đơn…</p>
+
+  <form class="login" data-login hidden>
+    <p>Lần đầu dùng trên máy này, dán mã truy cập GitHub vào ô dưới. Mã chỉ lưu trên máy này.</p>
+    <p class="error" data-login-error role="alert"></p>
+    <label for="token">Mã truy cập</label>
+    <input id="token" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+    <button class="primary">Vào quản lý</button>
+    <button class="text" type="button" data-trial>Dùng thử, không đăng lên trang</button>
+  </form>
+
+  <div data-editor hidden>
+    <div class="banner" data-banner role="alert" hidden></div>
+
+    <section class="copy" data-copy aria-labelledby="copy-h">
+      <h2 id="copy-h">Chép từ ngày trước</h2>
+      <ul data-days></ul>
+    </section>
+
+    <section aria-label="Các món hôm nay">
+      <ol class="items" data-items></ol>
+    </section>
+
+    <form class="add" data-add>
+      <label for="name">Thêm món</label>
+      <input id="name" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Tên món">
+      <div class="add__prices">
+        <div><label for="dineIn">Tại quán</label><input id="dineIn" inputmode="numeric" autocomplete="off"></div>
+        <div><label for="takeaway">Mang đi</label><input id="takeaway" inputmode="numeric" autocomplete="off"></div>
+        <button class="secondary">Thêm</button>
+      </div>
+      <ul class="suggest" data-suggest aria-label="Món đã từng bán"></ul>
+      <p class="hint">Giá đã điền sẵn. Gõ 40 cũng được hiểu là 40.000. Để trống nếu không muốn hiện giá.</p>
+    </form>
+
+    <section class="closed">
+      <label class="check"><input type="checkbox" data-closed> <span>Hôm nay quán nghỉ</span></label>
+      <div data-note-wrap hidden>
+        <label for="note">Lời nhắn cho khách (không bắt buộc)</label>
+        <input id="note" autocomplete="off" placeholder="Quán nghỉ Tết.">
+      </div>
+    </section>
+
+    <p class="account"><button class="text" type="button" data-logout>Đăng xuất khỏi máy này</button></p>
+  </div>
+</main>
+
+<div class="dock" data-dock hidden>
+  <p data-status role="status"></p>
+  <button class="text" type="button" data-undo hidden>Hoàn tác</button>
+  <button class="primary" type="button" data-publish>Đăng thực đơn</button>
+</div>
+</body>
+</html>
