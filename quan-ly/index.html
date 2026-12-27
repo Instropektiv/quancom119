@@ -6,8 +6,7 @@
 <title>Thực đơn 119</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<!-- Đang tắt đăng thật. Khi bật lại (xem README), đổi connect-src thành: 'self' https://api.github.com -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://matfmxcbtsvnnmplvrus.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f4efe3">
 <link rel="icon" href="../assets/images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
@@ -24,12 +23,17 @@
   <p class="loading" data-loading>Đang tải thực đơn…</p>
 
   <form class="login" data-login hidden>
-    <p>Lần đầu dùng trên máy này, dán mã truy cập GitHub vào ô dưới. Mã chỉ lưu trên máy này.</p>
+    <p>Đăng nhập một lần, máy này sẽ nhớ.</p>
     <p class="error" data-login-error role="alert"></p>
-    <label for="token">Mã truy cập</label>
-    <input id="token" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
-    <button class="primary">Vào quản lý</button>
-    <button class="text" type="button" data-trial>Dùng thử, không đăng lên trang</button>
+    <div>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+    </div>
+    <div>
+      <label for="password">Mật khẩu</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="primary" data-login-button>Đăng nhập</button>
   </form>
 
   <div data-editor hidden>
@@ -46,7 +50,7 @@
 
     <form class="add" data-add>
       <label for="name">Thêm món</label>
-      <input id="name" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Tên món">
+      <input id="name" maxlength="120" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Tên món">
       <div class="add__prices">
         <div><label for="dineIn">Tại quán</label><input id="dineIn" inputmode="numeric" autocomplete="off"></div>
         <div><label for="takeaway">Mang đi</label><input id="takeaway" inputmode="numeric" autocomplete="off"></div>
@@ -60,7 +64,7 @@
       <label class="check"><input type="checkbox" data-closed> <span>Hôm nay quán nghỉ</span></label>
       <div data-note-wrap hidden>
         <label for="note">Lời nhắn cho khách (không bắt buộc)</label>
-        <input id="note" autocomplete="off" placeholder="Quán nghỉ Tết.">
+        <input id="note" maxlength="200" autocomplete="off" placeholder="Quán nghỉ Tết.">
       </div>
     </section>
 

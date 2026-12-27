@@ -44,7 +44,7 @@ document.querySelector('form').addEventListener('submit', async (event) => {
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10000);
       report.push(`${link.download} (${Math.round(blob.size / 1024)} KB)`);
-      await new Promise((resolve) => setTimeout(resolve, 300)); // tránh trình duyệt chặn tải nhiều tệp
+      await new Promise((resolve) => setTimeout(resolve, 300));
     }
     status.textContent = `Đã tạo: ${report.join(', ')}. Chép cả ba vào thư mục assets/images.`;
   } catch (error) {

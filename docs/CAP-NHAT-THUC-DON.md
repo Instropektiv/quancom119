@@ -1,15 +1,13 @@
 # Lên thực đơn mỗi ngày
 
-> **Đang tạm tắt.** Trang quản lý hiện chỉ dùng thử trên máy, chưa đăng được lên trang web và chưa có link ở cuối trang. Hướng dẫn dưới đây dành cho lúc mở lại.
-
-Mở trang quản lý trên điện thoại: kéo xuống cuối trang web, bấm **Quản lý thực đơn** (hoặc gõ địa chỉ trang web, thêm `/quan-ly/` ở cuối). Nên thêm trang này vào màn hình chính để mở cho nhanh.
+Mở trang quản lý trên điện thoại: gõ địa chỉ trang web, thêm `/quan-ly/` ở cuối. Lần đầu nhập email và mật khẩu, những lần sau máy tự nhớ. Nên thêm trang này vào màn hình chính để mở cho nhanh.
 
 ## Buổi sáng, chưa tới một phút
 
 1. Chạm vào một ngày trong **Chép từ ngày trước**. Tất cả món của ngày đó hiện ra.
 2. Bỏ món không nấu: bấm **Xoá** bên phải món đó.
 3. Thêm món mới: gõ tên ở ô **Thêm món**, bấm **Thêm**. Giá đã điền sẵn.
-4. Bấm **Đăng thực đơn**. Khoảng một phút sau, trang báo "Khách đã thấy thực đơn mới."
+4. Bấm **Đăng thực đơn**. Vài giây sau, trang báo "Khách đã thấy thực đơn mới."
 
 Không cần chụp ảnh món.
 
@@ -36,8 +34,9 @@ Trang sẽ ghi "Món gần đây" kèm ngày cũ, để khách không tưởng �
 | Thông báo | Cách xử lý |
 | --- | --- |
 | Không có mạng | Kiểm tra mạng rồi bấm đăng lại. Thay đổi vẫn còn |
-| Mã truy cập sai hoặc đã hết hạn | Tạo mã mới trên GitHub rồi dán vào (xem README) |
-| Mã truy cập chưa có quyền ghi | Tạo lại mã, chọn Contents: Read and write |
+| Email hoặc mật khẩu chưa đúng | Gõ lại. Quên thì xem [Cài đặt Supabase](CAI-DAT-SUPABASE.md#khi-cần) |
+| Phiên đăng nhập đã hết | Đăng nhập lại. Bản đang làm vẫn còn |
+| Tài khoản này chưa được cấp quyền | Làm bước 4 trong [Cài đặt Supabase](CAI-DAT-SUPABASE.md) |
 | Thực đơn vừa được đổi trên một máy khác | Chọn lấy bản mới đó, hoặc đăng bản của mình |
 
 Đổi giá chung: sửa `prices` trong `data/site.json`.

@@ -9,8 +9,10 @@
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=119-1+Nguy%E1%BB%85n+Th%E1%BB%8B+Th%E1%BA%ADp%2C+T%C3%A2n+M%E1%BB%B9%2C+H%E1%BB%93+Ch%C3%AD+Minh",
   "hours": { "open": "10:00", "close": "19:00" },
   "prices": { "dineIn": 35000, "takeaway": 38000 },
-  "adminPublishing": false,
-  "github": { "owner": "Instropektiv", "repo": "quancom119", "branch": "main" },
+  "supabase": {
+    "url": "https://matfmxcbtsvnnmplvrus.supabase.co",
+    "publishableKey": "sb_publishable_vbUTjU7vJ3U1XUGjXdHgZA_OERAbZhZ"
+  },
   "gallery": [
     { "image": "cho", "alt": "Sạp chợ với chanh, tỏi, hành tím và ớt trong rổ nhựa đỏ", "caption": "Chanh, tỏi, hành, ớt" },
     { "image": "chen-com", "alt": "Hai bàn tay đặt cạnh chén cơm trắng rắc hành phi trên bàn gỗ", "caption": "Chén cơm trắng" },

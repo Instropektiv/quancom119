@@ -1,14 +1,11 @@
-// Cơm 119 – đọc data/site.json và data/menu.json rồi dựng trang.
-
 import { amount, dateLabel, el, loadJson, money, priceOf, timeLabel, vietnamNow } from './shared.js';
+import { latestMenu } from './supabase.js';
 
 const WIDTHS = [480, 960, 1600];
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-// "suon-nuong"      → dùng bộ ba cỡ suon-nuong-480/960/1600.webp
-// "suon-nuong.jpg"  → dùng đúng một tệp đó
 function imageAttrs(image) {
   const base = 'assets/images/';
   if (/\.\w+$/.test(image)) return { src: base + image };
@@ -96,9 +93,8 @@ function dishRow(item, site) {
 }
 
 function renderToday(menu, site, now) {
-  const { today } = menu;
+  const today = menu ?? {};
   const items = (today.items ?? []).filter((item) => item.name);
-  // Quên cập nhật thì không gọi món cũ là món hôm nay.
   const current = today.date === now.date;
   const stale = !current && items.length > 0;
   $('[data-today-title]').textContent = stale ? 'Món gần đây' : 'Hôm nay ăn gì?';
@@ -152,16 +148,38 @@ function setupNavigation() {
   for (const link of links) observer.observe($(link.hash));
 }
 
+async function keepMenuFresh(site) {
+  let checkedAt = 0;
+  let shown = false;
+  async function update() {
+    checkedAt = Date.now();
+    const now = vietnamNow();
+    try {
+      const menu = await latestMenu(site.supabase, now.date);
+      renderToday(menu, site, now);
+      showStatus(site, now, Boolean(menu?.closed) && menu.date === now.date);
+      shown = true;
+    } catch (error) {
+      console.error(error);
+      if (shown) return;
+      $('[data-today-date]').textContent = dateLabel(now.date);
+      $('[data-today]').replaceChildren(el('p', { className: 'note', textContent: 'Chưa tải được thực đơn. Bạn thử tải lại trang nhé.' }));
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - checkedAt > 30_000) update();
+  });
+  await update();
+}
+
 setupNavigation();
 
 try {
-  const [site, menu] = await Promise.all([loadJson('data/site.json'), loadJson('data/menu.json')]);
-  const now = vietnamNow();
-
+  const site = await loadJson('data/site.json');
   fillSite(site);
-  showStatus(site, now, menu.today.closed && menu.today.date === now.date);
-  renderToday(menu, site, now);
+  showStatus(site, vietnamNow(), false);
   renderGallery(site, createViewer());
+  await keepMenuFresh(site);
 } catch (error) {
   console.error(error);
   $('[data-today]').replaceChildren(el('p', { className: 'note', textContent: 'Chưa tải được thực đơn. Bạn thử tải lại trang nhé.' }));

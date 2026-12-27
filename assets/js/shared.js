@@ -1,5 +1,3 @@
-// Dùng chung cho trang khách xem và trang quản lý.
-
 export function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children.filter((child) => child != null));
@@ -9,7 +7,6 @@ export function el(tag, props = {}, ...children) {
 export const amount = (value) => new Intl.NumberFormat('vi-VN').format(value);
 export const money = (value) => `${amount(value)}đ`;
 
-// Giờ Việt Nam, dù khách mở trang từ đâu.
 export function vietnamNow() {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Ho_Chi_Minh', hourCycle: 'h23',
@@ -21,7 +18,6 @@ export function vietnamNow() {
   };
 }
 
-// "2026-12-27" → "Chủ Nhật, 27 tháng 12"
 export function dateLabel(date) {
   const day = new Date(`${date}T00:00:00Z`);
   const weekday = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][day.getUTCDay()];
@@ -30,7 +26,6 @@ export function dateLabel(date) {
 
 export const timeLabel = (iso) => new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
-// Món không ghi giá thì lấy giá chung trong site.json. Giá null: không hiện giá.
 export const priceOf = (item, key, site) => (item[key] === undefined ? site.prices[key] : item[key]);
 
 export async function loadJson(path) {

@@ -1,69 +1,44 @@
-// Quản lý thực đơn trong ngày. "Đăng" = ghi data/menu.json vào kho GitHub,
-// GitHub Pages tự dựng lại trang. Không có máy chủ riêng.
-//
-// Hiện đang tắt: "adminPublishing": false trong data/site.json. Khi tắt, trang chỉ là
-// bản dùng thử trên máy, không hỏi, không lưu, không gửi mã truy cập GitHub.
-
 import { amount, dateLabel, el, loadJson, money, priceOf, timeLabel, vietnamNow } from './shared.js';
+import { adminClient, latestMenu } from './supabase.js';
 
-const FILE = 'data/menu.json';
 const KEEP_DAYS = 30;
-const TOKEN_KEY = 'com119.token';
 const DRAFT_KEY = 'com119.draft';
 
 const $ = (selector) => document.querySelector(selector);
 
 let site;
-let token = null;
-let trial = false;
-let remote;          // { menu, sha }: bản đang có trên GitHub
-let day;             // { date, items, closed, note }: bản đang sửa
+let client;
+let remote;
+let day;
 let undoState = null;
-let openId = null;   // món đang mở để sửa
+let openId = null;
 let busy = false;
-let watch = 0;       // tăng lên để dừng lần theo dõi cũ
 let nextId = 1;
 
-/* GitHub ------------------------------------------------------------------ */
-
-const decode = (base64) => new TextDecoder().decode(Uint8Array.from(atob(base64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
-const encode = (text) => btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(''));
-
-async function github(method, body) {
-  if (!site.adminPublishing) throw new Error('đang tắt đăng thật');
-  const { owner, repo, branch } = site.github;
-  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${FILE}`;
-  const response = await fetch(method === 'GET' ? `${url}?ref=${branch}` : url, {
-    method,
-    cache: 'no-store',
-    headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` },
-    body: body && JSON.stringify({ ...body, branch }),
-  });
-  if (!response.ok) throw Object.assign(new Error(`GitHub ${response.status}`), { status: response.status });
-  return response.json();
-}
-
 async function fetchRemote() {
-  if (trial) return { menu: await loadJson(`../${FILE}`), sha: 'trial' };
-  const file = await github('GET');
-  return { menu: JSON.parse(decode(file.content)), sha: file.sha };
+  const { date } = vietnamNow();
+  const menus = await client.menus(date, KEEP_DAYS + 1);
+  const today = menus.find((menu) => menu.date === date);
+  return { today, previous: menus.filter((menu) => menu !== today), revision: today?.revision ?? 0 };
 }
+
+const NOT_ADMIN = 'Tài khoản này chưa được cấp quyền quản lý thực đơn.';
 
 function explain(error) {
-  if (error.status === 401) return 'Mã truy cập sai hoặc đã hết hạn.';
-  if (error.status === 403) return 'Mã truy cập chưa có quyền ghi (Contents: Read and write).';
-  if (error.status === 404) return 'Không tìm thấy kho dữ liệu. Kiểm tra mã truy cập có chọn đúng kho không.';
-  if (error instanceof SyntaxError) return 'Tệp thực đơn trên GitHub đang bị lỗi, cần sửa trước khi dùng trang này.';
   if (error instanceof TypeError) return 'Không có mạng. Các thay đổi vẫn được giữ trên máy này.';
+  if (error.code === 'invalid_credentials') return 'Email hoặc mật khẩu chưa đúng.';
+  if (error.code === 'email_not_confirmed') return 'Tài khoản chưa được xác nhận trong Supabase.';
+  if (error.status === 429) return 'Thử quá nhiều lần. Đợi vài phút rồi làm lại.';
+  if (error.status === 401) return 'Phiên đăng nhập đã hết. Đăng nhập lại để tiếp tục, bản đang làm vẫn còn.';
+  if (error.code === 'PGRST205') return 'Cơ sở dữ liệu chưa được cài đặt.';
+  if (error.code === '42501') return NOT_ADMIN;
+  if (error.code === '23514') return 'Có món ghi chưa đúng. Kiểm tra lại tên và giá.';
   return `Chưa làm được (${error.message}). Thử lại sau ít phút.`;
 }
-
-/* Dữ liệu ----------------------------------------------------------------- */
 
 const withIds = (items = []) => items.filter((item) => item.name).map((item) => ({ ...item, id: nextId++ }));
 const sameName = (a, b) => a.trim().toLocaleLowerCase('vi') === b.trim().toLocaleLowerCase('vi');
 
-// Chỉ ghi những gì khác mặc định, để tệp gọn và món tự theo giá chung.
 function cleanItem(item) {
   const result = { name: item.name };
   for (const key of ['dineIn', 'takeaway']) {
@@ -79,24 +54,10 @@ function content(source) {
   return result;
 }
 
-const publishedToday = () => (remote.menu.today?.date === day.date ? remote.menu.today : { date: day.date, items: [] });
+const publishedToday = () => remote.today ?? { date: day.date, items: [] };
 const isDirty = () => JSON.stringify(content(day)) !== JSON.stringify(content(publishedToday()));
 
-// Các ngày trước hôm nay, mới nhất ở đầu.
-function pastDays() {
-  const { today, previous = [] } = remote.menu;
-  return [today, ...previous]
-    .filter((past, i, all) => past?.items?.length && past.date < day.date && all.findIndex((other) => other?.date === past.date) === i)
-    .slice(0, KEEP_DAYS);
-}
-
-function buildMenu() {
-  return {
-    ...remote.menu,
-    today: { ...content(day), updatedAt: new Date().toISOString() },
-    previous: pastDays().map((past) => ({ date: past.date, items: past.items.map(cleanItem) })),
-  };
-}
+const pastDays = () => remote.previous.filter((past) => past.items.length);
 
 function parsePrice(text) {
   const digits = text.replace(/\D/g, '');
@@ -106,16 +67,12 @@ function parsePrice(text) {
 }
 const priceText = (value) => (value === null ? '' : amount(value));
 
-/* Sửa thực đơn ------------------------------------------------------------ */
-
 function say(text) { $('[data-status]').textContent = text; }
 
-// quiet: đang gõ trong ô, không vẽ lại danh sách để cú chạm kế tiếp không bị mất.
 function change(message, edit, { undo = false, quiet = false } = {}) {
   undoState = undo ? structuredClone(day) : null;
-  watch++;
   edit();
-  localStorage.setItem(DRAFT_KEY, JSON.stringify({ day, sha: remote.sha }));
+  localStorage.setItem(DRAFT_KEY, JSON.stringify({ day, revision: remote.revision }));
   if (quiet) renderDock(); else render();
   if (message) say(message);
 }
@@ -153,11 +110,8 @@ function move(item, step) {
   });
 }
 
-/* Hiển thị ---------------------------------------------------------------- */
-
 function render() {
   $('[data-date]').textContent = dateLabel(day.date);
-  // Vẽ lại danh sách nhưng giữ con trỏ đúng nút đang dùng.
   const focusKey = document.activeElement?.dataset?.key;
   $('[data-items]').replaceChildren(...day.items.map(renderItem));
   if (focusKey) document.querySelector(`[data-key="${focusKey}"]:not(:disabled)`)?.focus();
@@ -238,7 +192,7 @@ function renderItem(item, index) {
         else say(taken ? `${name} đã có trong thực đơn.` : 'Món cần có tên.');
         input.value = item.name;
         showSummary();
-      }),
+      }, { maxLength: 120 }),
       field('Tại quán', priceText(prices[0]), setPrice('dineIn'), { inputMode: 'numeric' }),
       field('Mang đi', priceText(prices[1]), setPrice('takeaway'), { inputMode: 'numeric' }),
       el('div', { className: 'item__tools' },
@@ -249,8 +203,6 @@ function renderItem(item, index) {
   return row;
 }
 
-// Kéo thả: giữ nguyên dòng đang kéo trong trang và chuyển các dòng khác qua lại,
-// vì dời chính nó sẽ làm mất ngón tay đang giữ.
 function startDrag(event, grip, row, item) {
   if (event.button) return;
   grip.setPointerCapture(event.pointerId);
@@ -281,7 +233,6 @@ function renderDays() {
   const days = pastDays();
   const section = $('[data-copy]');
   section.hidden = !days.length || Boolean(day.closed);
-  // Thực đơn đã có món thì danh sách ngày thu gọn lại, khỏi vướng.
   const collapsed = day.items.length > 0;
   $('[data-days]').replaceChildren(...days.slice(0, collapsed && !section.dataset.expanded ? 0 : 7).map((past) => {
     const names = past.items.map((item) => item.name).join(', ');
@@ -326,7 +277,9 @@ function showBanner(text, ...actions) {
   if (text) banner.scrollIntoView({ block: 'center' });
 }
 
-/* Đăng -------------------------------------------------------------------- */
+function report(error) {
+  if (error.status === 401) showLogin(explain(error)); else say(explain(error));
+}
 
 async function publish() {
   if (busy) return;
@@ -334,70 +287,53 @@ async function publish() {
   busy = true;
   renderDock();
   try {
-    const menu = buildMenu();
-    if (trial) await new Promise((resolve) => setTimeout(resolve, 300));
-    else {
-      const result = await github('PUT', {
-        message: `Thực đơn ${day.date}`,
-        content: encode(`${JSON.stringify(menu, null, 2)}\n`),
-        sha: remote.sha,
-      });
-      remote.sha = result.content.sha;
-    }
-    remote.menu = menu;
+    const saved = await client.publish(content(day), remote.revision);
+    busy = false;
+    if (!saved) { renderDock(); await resolveConflict(); return; }
+    remote.today = saved;
+    remote.revision = saved.revision;
     undoState = null;
     localStorage.removeItem(DRAFT_KEY);
-    busy = false;
     render();
-    if (trial) say('Bản dùng thử: chưa có gì được đăng lên trang.');
-    else waitUntilLive(menu.today.updatedAt);
+    confirmLive(saved);
   } catch (error) {
     busy = false;
     renderDock();
-    if (error.status === 401) { showLogin(explain(error)); return; }
-    if (error.status === 409 || error.status === 422) await resolveConflict();
-    else say(explain(error));
+    report(error);
   }
 }
 
 async function resolveConflict() {
   try {
+    if (!await client.isAdmin()) { say(NOT_ADMIN); return; }
     remote = await fetchRemote();
     render();
     showBanner('Thực đơn vừa được đổi trên một máy khác.',
       ['Lấy bản mới đó', () => { localStorage.removeItem(DRAFT_KEY); startDay(); }],
       ['Đăng bản của tôi', publish]);
-  } catch (error) { say(explain(error)); }
+  } catch (error) { report(error); }
 }
 
-// GitHub cần khoảng một phút để dựng lại trang. Báo đúng lúc khách thấy được.
-async function waitUntilLive(updatedAt) {
-  const mine = ++watch;
-  say('Đã lưu. Trang sẽ đổi sau khoảng một phút.');
-  for (let i = 0; i < 30; i++) {
-    await new Promise((resolve) => setTimeout(resolve, 6000));
-    if (mine !== watch) return;
-    const live = await loadJson(`../${FILE}`).catch(() => null);
-    if (mine !== watch) return;
-    if (live?.today?.updatedAt === updatedAt) { say('Khách đã thấy thực đơn mới.'); return; }
-  }
-  say('Đã lưu, nhưng GitHub cập nhật trang chậm hơn thường lệ.');
+async function confirmLive(saved) {
+  say('Đã lưu. Đang kiểm tra trên trang…');
+  const live = await latestMenu(site.supabase, saved.date).catch(() => null);
+  if (remote.revision !== saved.revision || isDirty()) return;
+  say(live?.date === saved.date && live.revision === saved.revision
+    ? 'Khách đã thấy thực đơn mới.' : 'Đã lưu. Mở trang để xem lại giúp nhé.');
 }
-
-/* Khởi động --------------------------------------------------------------- */
 
 function startDay() {
   const { date } = vietnamNow();
-  const current = remote.menu.today?.date === date ? remote.menu.today : {};
+  const current = remote.today ?? {};
   day = { date, items: withIds(current.items), closed: current.closed, note: current.note };
   undoState = null;
   openId = null;
 
   let draft = null;
-  try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { /* bản nháp hỏng thì bỏ qua */ }
+  try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch {}
   if (draft?.day?.date === date) {
     const restore = () => { day = { ...draft.day, items: withIds(draft.day.items) }; render(); };
-    if (draft.sha === remote.sha) restore();
+    if (draft.revision === remote.revision) restore();
     else showBanner('Trên máy này có bản nháp chưa đăng, nhưng thực đơn đã được đổi ở máy khác.',
       ['Dùng bản nháp', restore], ['Bỏ bản nháp', () => localStorage.removeItem(DRAFT_KEY)]);
   } else localStorage.removeItem(DRAFT_KEY);
@@ -410,11 +346,10 @@ async function newDay() {
     remote = await fetchRemote();
     startDay();
     say('Đã sang ngày mới. Hãy lên thực đơn hôm nay.');
-  } catch (error) { say(explain(error)); }
+  } catch (error) { report(error); }
 }
 
 function showLogin(message = '') {
-  watch++;
   $('[data-loading]').hidden = true;
   $('[data-editor]').hidden = true;
   $('[data-dock]').hidden = true;
@@ -426,31 +361,44 @@ async function enter() {
   $('[data-login]').hidden = true;
   $('[data-loading]').hidden = false;
   try {
+    if (!await client.isAdmin()) {
+      await client.signOut();
+      showLogin(NOT_ADMIN);
+      return;
+    }
     remote = await fetchRemote();
-    if (!trial) localStorage.setItem(TOKEN_KEY, token);
     $('[data-loading]').hidden = true;
     $('[data-editor]').hidden = false;
     $('[data-dock]').hidden = false;
     startDay();
   } catch (error) {
-    // Mất mạng thì không bắt nhập lại mã.
-    if (error instanceof TypeError && localStorage.getItem(TOKEN_KEY)) {
-      $('[data-loading]').replaceChildren('Không có mạng. ', button('Thử lại', () => location.reload(), { className: 'text' }));
-    } else showLogin(explain(error));
+    if (error.status === 401) { showLogin(explain(error)); return; }
+    console.error(error);
+    $('[data-loading]').replaceChildren(error instanceof TypeError ? 'Không có mạng. ' : `${explain(error)} `,
+      button('Thử lại', () => location.reload(), { className: 'text' }));
   }
+}
+
+async function signIn() {
+  const submit = $('[data-login-button]');
+  submit.disabled = true;
+  $('[data-login-error]').textContent = '';
+  try {
+    await client.signIn($('#email').value.trim(), $('#password').value);
+    $('#password').value = '';
+    await enter();
+  } catch (error) {
+    $('[data-login-error]').textContent = error instanceof TypeError ? 'Không có mạng. Thử lại sau.' : explain(error);
+  } finally { submit.disabled = false; }
 }
 
 function bind() {
   $('[data-login]').addEventListener('submit', (event) => {
     event.preventDefault();
-    trial = false;
-    token = $('#token').value.trim();
-    $('#token').value = '';
-    enter();
+    signIn();
   });
-  $('[data-trial]').addEventListener('click', () => { trial = true; enter(); });
-  $('[data-logout]').addEventListener('click', () => {
-    localStorage.removeItem(TOKEN_KEY);
+  $('[data-logout]').addEventListener('click', async () => {
+    await client.signOut();
     localStorage.removeItem(DRAFT_KEY);
     location.reload();
   });
@@ -462,9 +410,8 @@ function bind() {
     $('#name').focus();
   });
   $('#name').addEventListener('input', renderSuggestions);
-  // Dán cả danh sách (mỗi dòng một món), ví dụ từ tin nhắn Zalo.
   $('#name').addEventListener('paste', (event) => {
-    const lines = event.clipboardData.getData('text').split(/\r?\n/).map((line) => line.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+    const lines = event.clipboardData.getData('text').split(/\r?\n/).map((line) => line.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).map((line) => line.slice(0, 120)).filter(Boolean);
     if (lines.length < 2) return;
     event.preventDefault();
     addNames(lines, formPrices());
@@ -483,27 +430,17 @@ function bind() {
   });
   $('[data-publish]').addEventListener('click', publish);
 
-  // Điện thoại để trang mở qua đêm: sang ngày mới thì lên thực đơn mới.
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && day && !busy && day.date !== vietnamNow().date) newDay();
   });
 }
 
-// Máy này hoặc mạng nội bộ, để còn mở thử trên điện thoại cùng Wi-Fi.
-const isLocal = (host) => /^(localhost|127\.0\.0\.1|\[::1\]|10\.[\d.]+|192\.168\.[\d.]+|172\.(1[6-9]|2\d|3[01])\.[\d.]+)$/.test(host);
-
+localStorage.removeItem('com119.token');
 bind();
 try {
   site = await loadJson('../data/site.json');
-  if (site.adminPublishing) {
-    token = localStorage.getItem(TOKEN_KEY);
-    if (token) await enter(); else showLogin();
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
-    $('[data-logout]').hidden = true;
-    if (isLocal(location.hostname)) { trial = true; await enter(); }
-    else $('[data-loading]').textContent = 'Trang quản lý đang tạm tắt.';
-  }
+  client = adminClient(site.supabase);
+  if (client.hasSession()) await enter(); else showLogin();
 } catch (error) {
   console.error(error);
   $('[data-loading]').textContent = 'Chưa tải được trang quản lý. Thử tải lại trang.';
