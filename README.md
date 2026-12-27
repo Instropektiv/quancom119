@@ -16,7 +16,7 @@ Plain HTML, CSS, JavaScript and JSON. There is no build step and nothing to inst
 | `tools/anh.html` | Turns a photo into the three sizes the site uses |
 | `docs/CAP-NHAT-THUC-DON.md` | Daily menu guide in Vietnamese, for restaurant staff |
 | `docs/CAI-DAT-SUPABASE.md` | One-time Supabase setup, in Vietnamese |
-| `docs/PHOTO-CREDITS.md` | Sources of the stand-in photos |
+| `docs/PHOTO-CREDITS.md` | Where the photos came from and what each one shows |
 
 ## Run it locally
 
@@ -73,7 +73,7 @@ Edit `data/site.json`. The same values are also written in `index.html` for sear
 
 ## Replace the photos
 
-All current photos are stand-ins from Unsplash. They are not Cơm 119's food.
+The current photos were enlarged from small files; see [docs/PHOTO-CREDITS.md](docs/PHOTO-CREDITS.md). Full-size originals will look sharper.
 
 Photos are permanent and independent of the daily menu.
 
@@ -81,13 +81,13 @@ Photos are permanent and independent of the daily menu.
 2. To replace a photo, use its existing name and put the three files in `assets/images/`.
 3. To change the gallery, edit `gallery` in `data/site.json`: set `"image"` to the photo's name and update `alt` and `caption`. The layout is composed for six.
 
-A single file also works in the gallery: `"image": "ban-an.jpg"`. It will just load more slowly. If a crop cuts off the subject, add `"focus": "70% 50%"` (horizontal, then vertical). If a file is missing, the layout holds and shows "Ảnh đang cập nhật".
+A single file also works in the gallery: `"image": "com-bo.jpg"`. It will just load more slowly. If a crop cuts off the subject, add `"focus": "70% 50%"` (horizontal, then vertical). If a file is missing, the layout holds and shows "Ảnh đang cập nhật".
 
 | Photo | Used for | How to shoot it |
 | --- | --- | --- |
-| `hero` | Opening image | Portrait, about 2:3. Dark along the left and right edges, because ivory letters cross them |
+| `hero` | Opening image | Portrait, about 2:3. Dark at the upper left and lower right, because ivory letters cross them. `object-position` in `index.html` sets the crop, here and for the two photos below |
 | `mam-com` | Introduction, full width | Landscape, from directly above, at least 2400 px wide. Needs sizes 960, 1600 and 2400 |
-| `canh-kho-qua` | Introduction | Landscape, subject right of centre |
+| `com-kho-qua` | Introduction | Landscape, subject right of centre |
 
 Daylight from one side, no flash, and the same table or background throughout will keep the set consistent.
 
@@ -100,6 +100,8 @@ Daylight from one side, no flash, and the same table or background throughout wi
 
 All paths are relative, so it works at a repository URL or on a custom domain without changes. Later pushes to `main` publish automatically.
 
+Browsers keep CSS and JavaScript for up to 10 minutes. When you change a file in `assets/css/` or `assets/js/`, raise the number in every `?v=2` in `index.html`, `quan-ly/index.html` and the `import` lines in `assets/js/`, so nobody runs a new page with an old script.
+
 ## Before launch
 
 The site is marked as a demonstration. Confirm these first:
@@ -109,7 +111,7 @@ The site is marked as a demonstration. Confirm these first:
 - [ ] Supabase is set up, public registration is off, and test menus are deleted
 - [ ] The map link opens the right place
 - [ ] The introduction text in `index.html`
-- [ ] Real photos are in place
+- [ ] Full-size photos are in place, with permission from whoever took them
 - [ ] The management page works on the restaurant's phone
 
 Then set `"demo": false` in `data/site.json`, which removes the demo notice and the "Ảnh minh hoạ" captions, and delete the `robots` line in `index.html` so search engines can list the site.

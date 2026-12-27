@@ -1,5 +1,5 @@
-import { amount, dateLabel, el, loadJson, money, priceOf, timeLabel, vietnamNow } from './shared.js';
-import { latestMenu } from './supabase.js';
+import { amount, dateLabel, el, loadJson, money, priceOf, timeLabel, vietnamNow } from './shared.js?v=2';
+import { latestMenu } from './supabase.js?v=2';
 
 const WIDTHS = [480, 960, 1600];
 

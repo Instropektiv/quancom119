@@ -1,5 +1,5 @@
-import { dateLabel, el, loadJson, timeLabel, vietnamNow } from './shared.js';
-import { adminClient, latestMenu } from './supabase.js';
+import { dateLabel, el, loadJson, timeLabel, vietnamNow } from './shared.js?v=2';
+import { adminClient, latestMenu } from './supabase.js?v=2';
 
 const KEEP_DAYS = 30;
 const DRAFT_KEY = 'com119.draft';
@@ -394,8 +394,8 @@ function bind() {
 }
 
 localStorage.removeItem('com119.token');
-bind();
 try {
+  bind();
   site = await loadJson('../data/site.json');
   client = adminClient(site.supabase);
   if (client.hasSession()) await enter(); else showLogin();

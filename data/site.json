@@ -14,11 +14,11 @@
     "publishableKey": "sb_publishable_vbUTjU7vJ3U1XUGjXdHgZA_OERAbZhZ"
   },
   "gallery": [
-    { "image": "cho", "alt": "Sạp chợ với chanh, tỏi, hành tím và ớt trong rổ nhựa đỏ", "caption": "Chanh, tỏi, hành, ớt" },
-    { "image": "chen-com", "alt": "Hai bàn tay đặt cạnh chén cơm trắng rắc hành phi trên bàn gỗ", "caption": "Chén cơm trắng" },
-    { "image": "ban-an", "alt": "Tô mì, rổ rau sống và ống đũa trên bàn nhựa đỏ", "caption": "Bàn nhựa đỏ, ống đũa" },
-    { "image": "ban-go", "alt": "Nước chấm, tỏi băm, ớt cắt và rau thơm trên bàn gỗ, nhìn từ trên xuống", "caption": "Nước chấm, tỏi, ớt, rau thơm" },
-    { "image": "goc-quan", "alt": "Căn phòng yên tĩnh với bàn gỗ và ghế nhựa cạnh cửa chớp", "caption": "Góc bàn cạnh cửa chớp" },
-    { "image": "chen-su", "alt": "Hàng chén sứ men trắng vẽ hoa xanh", "caption": "Chén sứ hoa xanh" }
+    { "image": "trung-chien-tom", "alt": "Trứng chiên với tôm, hành lá, rau và dưa leo", "caption": "Trứng chiên tôm", "focus": "50% 40%" },
+    { "image": "bep", "alt": "Bếp của quán với nhiều chảo món kho và món xào", "caption": "Trong bếp", "focus": "50% 40%" },
+    { "image": "com-bo", "alt": "Tô cơm với thịt bò, trứng chiên và cà chua", "caption": "Cơm bò, trứng chiên", "focus": "50% 72%" },
+    { "image": "thit-kho-trung", "alt": "Nồi thịt kho trứng lớn giữa các thau món ăn", "caption": "Nồi thịt kho trứng" },
+    { "image": "ga-hanh-tay", "alt": "Khay gà với hành tây", "caption": "Gà hành tây", "focus": "50% 45%" },
+    { "image": "com-thit-trung", "alt": "Dĩa cơm với thịt, trứng luộc, cà chua và xà lách", "caption": "Cơm thịt, trứng, cà chua", "focus": "50% 75%" }
   ]
 }

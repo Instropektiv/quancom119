@@ -14,6 +14,7 @@ async function request({ url, publishableKey }, path, { method = 'GET', body, to
   const response = await fetch(url + path, {
     method,
     cache: 'no-store',
+    signal: AbortSignal.timeout?.(20_000),
     headers: {
       apikey: publishableKey,
       ...(token && { Authorization: `Bearer ${token}` }),
@@ -21,7 +22,7 @@ async function request({ url, publishableKey }, path, { method = 'GET', body, to
       ...headers,
     },
     body: body && JSON.stringify(body),
-  });
+  }).catch((error) => { throw error.name === 'TimeoutError' ? new TypeError('Quá thời gian chờ') : error; });
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     throw Object.assign(new Error(data?.message ?? data?.msg ?? `Lỗi ${response.status}`), {
