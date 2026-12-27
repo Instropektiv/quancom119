@@ -1,6 +1,6 @@
 {
   "name": "Cơm 119",
-  "demo": true,
+  "demo": false,
   "demoNotice": "Bản dựng thử: thực đơn và hình ảnh chỉ mang tính minh hoạ.",
   "address": {
     "street": "119-1 Nguyễn Thị Thập",

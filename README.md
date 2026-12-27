@@ -102,19 +102,9 @@ All paths are relative, so it works at a repository URL or on a custom domain wi
 
 Browsers keep CSS and JavaScript for up to 10 minutes. When you change a file in `assets/css/` or `assets/js/`, raise the number in every `?v=2` in `index.html`, `quan-ly/index.html` and the `import` lines in `assets/js/`, so nobody runs a new page with an old script.
 
-## Before launch
+## Demonstration mode
 
-The site is marked as a demonstration. Confirm these first:
-
-- [ ] Address, hours and both prices
-- [ ] Which days the restaurant opens. The demo assumes all seven
-- [ ] Supabase is set up, public registration is off, and test menus are deleted
-- [ ] The map link opens the right place
-- [ ] The introduction text in `index.html`
-- [ ] Full-size photos are in place, with permission from whoever took them
-- [ ] The management page works on the restaurant's phone
-
-Then set `"demo": false` in `data/site.json`, which removes the demo notice and the "Ảnh minh hoạ" captions, and delete the `robots` line in `index.html` so search engines can list the site.
+The site is live. Setting `"demo": true` in `data/site.json` brings back the demonstration notice in the footer and the "Ảnh minh hoạ" captions. The management page stays hidden from search engines through its own `robots` line.
 
 ## Fonts
 

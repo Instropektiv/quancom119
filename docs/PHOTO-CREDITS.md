@@ -1,6 +1,6 @@
 # Photos
 
-All photos were supplied by the owner of this site. The files received were 172 × 224 pixels, so they were enlarged with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), which invents fine detail, then lightly colour-adjusted. The opening image is also darkened behind the lettering.
+All photos were taken at Cơm 119 by the owner's family. The files received were 172 × 224 pixels, so they were enlarged with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), which invents fine detail, then lightly colour-adjusted. The opening image is also darkened behind the lettering.
 
 Replace them with the original full-size photos when available. The first two matter most, because they are shown largest: `hero` and `mam-com`.
 
